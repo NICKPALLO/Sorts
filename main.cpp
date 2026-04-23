@@ -4,43 +4,46 @@
 #include "BubbleSort.h"
 
 
-//Нужно делить на три мамссива и пользоваться итераторами.
-template<class T>
-T quickSort(T& container)
+/*
+    <iterator>
+    std::distance
+    std::next
+    std::prev
+    std::advance
+*/
+template<class iteratior, class var>
+iteratior separate(iteratior l_it, iteratior r_it, var pivot)
 {
-    if(container.size()<2)
+    iteratior start = l_it;
+
+    while(std::distance(start,r_it) > std::distance(start,l_it))
     {
-        return container;
-    }
-    if(container.size()==2)
-    {
-        if(container[0]>container[1])
+        if(*l_it>pivot && *r_it<=pivot)
         {
-            std::swap(container[0],container[1]);
+            std::swap(*r_it, *l_it);
         }
-        return container;
-    }
-    size_t middle = container.size()/2;
-    T c1, c2;
-    for(size_t i = 0;i<container.size();++i)
-    {
-        if(container[i]<container[middle])
+        if(*l_it<=pivot)
         {
-            c1.push_back(container[i]);
+            ++l_it;
         }
-        else
+        if(*r_it>pivot)
         {
-            c2.push_back(container[i]);
+            --r_it;
         }
     }
-    c1 = quickSort(c1);
-    c2 = quickSort(c2);
-    
-    for(int i = 0;i<c2.size();++i)
-    {
-        c1.push_back(c2[i]);
-    }
-    return c1;
+    return l_it;
+}
+
+template<class iteratior>
+void quickSort(iteratior begin, iteratior end)
+{
+    if (std::distance(begin, end) <= 1) return;
+    iteratior middleIt = separate(begin,std::prev(end),*std::prev(end));
+
+    quickSort(begin,std::prev(middleIt));
+    quickSort(middleIt,end);
+
+    return;
 }
 
 
@@ -59,7 +62,7 @@ int main()
     }
     std::cout<<std::endl;
     //bubbleSort<std::vector<int>>(v);
-    v = quickSort(v);
+    quickSort(v.begin(),v.end());
     for(const auto& i : v)
     {
         std::cout<<i<<" ";
