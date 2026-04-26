@@ -14,33 +14,33 @@
 template<class iterator>
 iterator separate(iterator start, iterator end)
 {
+    if(start == std::prev(end)) //Если длина равна 1
+    {
+        return end;
+    }
     iterator l_it = start;
-    iterator r_it = std::prev(end);
-    const auto& pivot = *r_it;
+    iterator pivot_it = std::prev(end);
+    iterator r_it = std::prev(pivot_it);
+    const auto& pivot = *pivot_it;
+
     while(true)
     {
-        if(*l_it>pivot && *r_it<=pivot)
-        {
-            std::swap(*r_it, *l_it);
-        }
-        if(l_it == r_it)
-        {
-            return *l_it>pivot ? std::prev(l_it) : l_it;
-        }
-        if(l_it == std::prev(r_it))
-        {
-            return *r_it<=pivot ? r_it : (*l_it>pivot ? std::prev(l_it) : l_it);
-        }
-        if(*l_it<=pivot)
+        while (*l_it<=pivot && l_it != r_it)
         {
             ++l_it;
         }
-        if(*r_it>pivot)
+        while(*r_it>pivot && r_it != l_it)
         {
             --r_it;
         }
+        if(*l_it > *r_it) {std::swap(*l_it,*r_it);}
+        if(l_it == r_it || l_it == std::prev(r_it))
+        {
+            iterator middle_it = *l_it<=pivot ? std::next(l_it) : l_it;
+            std::swap(*middle_it,*pivot_it);
+            return middle_it;
+        }
     }
-    return l_it; // чтобы компилятор не ругался
 }
 
 template<class iteratior>
@@ -48,9 +48,9 @@ void quickSort(iteratior begin, iteratior end)
 {
     if (begin == end || std::next(begin) == end) return;
     iteratior middleIt = separate(begin,end);
-    middleIt = middleIt == begin ? std::next(middleIt) : middleIt; 
+    middleIt = middleIt == end ? std::prev(middleIt) : middleIt; 
     quickSort(begin,middleIt);
-    quickSort(middleIt,end);
+    quickSort(std::next(middleIt),end);
 
     return;
 }
